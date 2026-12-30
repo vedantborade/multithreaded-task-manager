@@ -1,5 +1,7 @@
 # 🧵 Multithreaded Task Manager
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-2ea44f?style=flat-square)](https://vedantborade.github.io/multithreaded-task-manager/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
+
 > **Operating Systems Course Project:** Demonstrating Multithreading, Concurrency, and Parallelism in Modern Computing using JavaScript Web Workers.
 
 ---

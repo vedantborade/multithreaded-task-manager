@@ -1,0 +1,17 @@
+# Operating System
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors
+.vscode/
+.idea/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Logs & Temp
+*.log
+npm-debug.log*

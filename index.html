@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multithreaded Task Manager | Operating Systems Simulation</title>
+  <meta name="description" content="A demonstration of Operating System Multithreading and Concurrency using JavaScript Web Workers. Run 3 intensive tasks in parallel without blocking the UI.">
+  
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Announcement Bar -->
+  <div class="top-badge-banner">
+    <div class="container banner-inner">
+      <span class="badge-tag"><i class="fa-solid fa-microchip"></i> OS Concept Demo</span>
+      <span>Operating System Architecture: <strong>True Parallel Concurrency with Browser Web Workers</strong></span>
+      <span id="hardware-cores-badge" class="badge-cores"><i class="fa-solid fa-server"></i> Detecting Cores...</span>
+    </div>
+  </div>
+
+  <!-- Header / Navigation -->
+  <header class="app-header">
+    <div class="container header-content">
+      <div class="logo-group">
+        <div class="logo-icon">
+          <i class="fa-solid fa-network-wired"></i>
+        </div>
+        <div>
+          <h1 class="app-title">Multithreaded Task Manager</h1>
+          <p class="app-subtitle">Interactive Operating System Multithreading & Concurrency Simulator</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-icon" title="Toggle Light/Dark Theme">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <a href="#viva-section" class="btn-viva-link">
+          <i class="fa-solid fa-graduation-cap"></i> Viva Guide
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+
+    <!-- Hero Introduction & Non-Blocking Proof Section -->
+    <section class="hero-intro-card">
+      <div class="intro-text">
+        <h2><i class="fa-solid fa-layer-group"></i> Concurrent Thread Execution in Action</h2>
+        <p>
+          In modern Operating Systems, <strong>multithreading</strong> allows a single process to execute multiple tasks simultaneously across separate CPU cores. In standard single-threaded JavaScript, heavy math would freeze the entire browser window. Here, each task is delegated to an isolated <strong>Web Worker thread</strong>, keeping the main UI completely responsive.
+        </p>
+      </div>
+      
+      <!-- Interactive Main-Thread Responsiveness Test Widget -->
+      <div class="responsiveness-tester">
+        <div class="tester-label">
+          <span class="pulse-indicator"></span>
+          <span>Main Thread Health: <strong id="main-thread-status">60 FPS Responsive</strong></span>
+        </div>
+        <div class="tester-controls">
+          <div class="animation-spinner" id="main-spinner" title="If this animation stutters, the main thread is blocked. Notice it never stutters!"></div>
+          <button id="click-test-btn" class="btn-tester">
+            <i class="fa-solid fa-hand-pointer"></i> Click Me! (<span id="click-count">0</span>)
+          </button>
+        </div>
+        <small class="tester-hint">Test clicking while tasks are running! Notice zero UI latency.</small>
+      </div>
+    </section>
+
+    <!-- Master Controls Toolbar -->
+    <section class="master-controls-card">
+      <div class="controls-left">
+        <button id="start-all-btn" class="btn-primary btn-large">
+          <i class="fa-solid fa-play"></i> Start All Tasks (Multithreaded)
+        </button>
+        <button id="stop-all-btn" class="btn-danger" disabled>
+          <i class="fa-solid fa-stop"></i> Terminate All Threads
+        </button>
+        <button id="reset-all-btn" class="btn-secondary">
+          <i class="fa-solid fa-rotate-left"></i> Reset System
+        </button>
+      </div>
+
+      <div class="controls-right">
+        <label for="workload-select" class="workload-label">
+          <i class="fa-solid fa-sliders"></i> Computational Workload:
+        </label>
+        <select id="workload-select" class="custom-select">
+          <option value="quick">Quick Demo (~2 - 3 sec)</option>
+          <option value="standard" selected>Standard (~4 - 6 sec)</option>
+          <option value="heavy">Intensive (~8 - 12 sec)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Thread Visualization & Task Cards Grid -->
+    <section class="tasks-grid">
+
+      <!-- TASK 1: PRIME NUMBER SIEVE -->
+      <div class="task-card" id="card-task1" data-thread="1">
+        <div class="card-header">
+          <div class="thread-badge thread-1">
+            <i class="fa-solid fa-microchip"></i> Thread #1
+          </div>
+          <span class="status-pill status-waiting" id="status-task1">
+            <span class="dot"></span> Waiting
+          </span>
+        </div>
+
+        <div class="task-info">
+          <h3 class="task-title"><i class="fa-solid fa-calculator text-cyan"></i> Prime Sieve Engine</h3>
+          <p class="task-desc">Calculates prime numbers using trial division factorization.</p>
+          <div class="task-meta">
+            <span><i class="fa-solid fa-bolt"></i> CPU Intensive (Math)</span>
+            <span id="target-task1">Target: 250,000 integers</span>
+          </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="progress-container">
+          <div class="progress-labels">
+            <span>Execution Progress</span>
+            <strong id="percent-task1">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-bar bar-thread1" id="bar-task1" style="width: 0%;"></div>
+          </div>
+          <p class="progress-detail" id="detail-task1">Ready to execute in background thread...</p>
+        </div>
+
+        <!-- Metrics & Controls Footer -->
+        <div class="card-footer">
+          <div class="timer-box">
+            <span class="timer-label">Execution Time</span>
+            <span class="timer-value" id="time-task1">0.000 s</span>
+          </div>
+          <button class="btn-card-action" id="btn-single-task1">
+            <i class="fa-solid fa-play"></i> Run Thread 1
+          </button>
+        </div>
+      </div>
+
+      <!-- TASK 2: LARGE DATASET QUICKSORT -->
+      <div class="task-card" id="card-task2" data-thread="2">
+        <div class="card-header">
+          <div class="thread-badge thread-2">
+            <i class="fa-solid fa-microchip"></i> Thread #2
+          </div>
+          <span class="status-pill status-waiting" id="status-task2">
+            <span class="dot"></span> Waiting
+          </span>
+        </div>
+
+        <div class="task-info">
+          <h3 class="task-title"><i class="fa-solid fa-arrow-down-a-z text-purple"></i> Large Dataset Quicksort</h3>
+          <p class="task-desc">Allocates random float array, executes partition sorting & validates order.</p>
+          <div class="task-meta">
+            <span><i class="fa-solid fa-memory"></i> Memory & Partitioning</span>
+            <span id="target-task2">Target: 150,000 items</span>
+          </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="progress-container">
+          <div class="progress-labels">
+            <span>Execution Progress</span>
+            <strong id="percent-task2">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-bar bar-thread2" id="bar-task2" style="width: 0%;"></div>
+          </div>
+          <p class="progress-detail" id="detail-task2">Ready to execute in background thread...</p>
+        </div>
+
+        <!-- Metrics & Controls Footer -->
+        <div class="card-footer">
+          <div class="timer-box">
+            <span class="timer-label">Execution Time</span>
+            <span class="timer-value" id="time-task2">0.000 s</span>
+          </div>
+          <button class="btn-card-action" id="btn-single-task2">
+            <i class="fa-solid fa-play"></i> Run Thread 2
+          </button>
+        </div>
+      </div>
+
+      <!-- TASK 3: PI NUMERICAL APPROXIMATION -->
+      <div class="task-card" id="card-task3" data-thread="3">
+        <div class="card-header">
+          <div class="thread-badge thread-3">
+            <i class="fa-solid fa-microchip"></i> Thread #3
+          </div>
+          <span class="status-pill status-waiting" id="status-task3">
+            <span class="dot"></span> Waiting
+          </span>
+        </div>
+
+        <div class="task-info">
+          <h3 class="task-title"><i class="fa-solid fa-circle-nodes text-amber"></i> Pi Numerical Leibniz Series</h3>
+          <p class="task-desc">Approximates π through millions of high-precision alternating series iterations.</p>
+          <div class="task-meta">
+            <span><i class="fa-solid fa-square-root-variable"></i> Floating-Point Ops</span>
+            <span id="target-task3">Target: 35,000,000 cycles</span>
+          </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="progress-container">
+          <div class="progress-labels">
+            <span>Execution Progress</span>
+            <strong id="percent-task3">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-bar bar-thread3" id="bar-task3" style="width: 0%;"></div>
+          </div>
+          <p class="progress-detail" id="detail-task3">Ready to execute in background thread...</p>
+        </div>
+
+        <!-- Metrics & Controls Footer -->
+        <div class="card-footer">
+          <div class="timer-box">
+            <span class="timer-label">Execution Time</span>
+            <span class="timer-value" id="time-task3">0.000 s</span>
+          </div>
+          <button class="btn-card-action" id="btn-single-task3">
+            <i class="fa-solid fa-play"></i> Run Thread 3
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Thread Visualization & Concurrency Activity Stream -->
+    <section class="visualizer-card">
+      <div class="visualizer-header">
+        <div>
+          <h3><i class="fa-solid fa-chart-line"></i> Real-Time Multi-Thread Pipeline Visualizer</h3>
+          <p>Live visual representation of threads running concurrently across independent execution streams.</p>
+        </div>
+        <div class="thread-legend">
+          <span class="legend-item"><span class="legend-dot dot-t1"></span> Thread 1 (Prime)</span>
+          <span class="legend-item"><span class="legend-dot dot-t2"></span> Thread 2 (Sort)</span>
+          <span class="legend-item"><span class="legend-dot dot-t3"></span> Thread 3 (Pi)</span>
+        </div>
+      </div>
+
+      <!-- Concurrent Lane Tracks -->
+      <div class="lanes-container">
+        <!-- Lane 1 -->
+        <div class="thread-lane" id="lane-1">
+          <div class="lane-header">
+            <span class="lane-title"><i class="fa-solid fa-microchip"></i> OS Thread #1</span>
+            <span class="lane-activity" id="lane-activity-1">IDLE</span>
+          </div>
+          <div class="lane-track">
+            <div class="lane-runner runner-1" id="runner-1">
+              <span class="runner-icon"><i class="fa-solid fa-gears"></i></span>
+            </div>
+            <div class="lane-grid-lines">
+              <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lane 2 -->
+        <div class="thread-lane" id="lane-2">
+          <div class="lane-header">
+            <span class="lane-title"><i class="fa-solid fa-microchip"></i> OS Thread #2</span>
+            <span class="lane-activity" id="lane-activity-2">IDLE</span>
+          </div>
+          <div class="lane-track">
+            <div class="lane-runner runner-2" id="runner-2">
+              <span class="runner-icon"><i class="fa-solid fa-shuffle"></i></span>
+            </div>
+            <div class="lane-grid-lines">
+              <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lane 3 -->
+        <div class="thread-lane" id="lane-3">
+          <div class="lane-header">
+            <span class="lane-title"><i class="fa-solid fa-microchip"></i> OS Thread #3</span>
+            <span class="lane-activity" id="lane-activity-3">IDLE</span>
+          </div>
+          <div class="lane-track">
+            <div class="lane-runner runner-3" id="runner-3">
+              <span class="runner-icon"><i class="fa-solid fa-infinity"></i></span>
+            </div>
+            <div class="lane-grid-lines">
+              <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multithreading Performance & Concurrency Analytics -->
+    <section class="performance-metrics-card">
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-icon"><i class="fa-solid fa-stopwatch text-indigo"></i></div>
+          <div class="metric-data">
+            <span class="metric-label">Concurrent Execution Time</span>
+            <h4 class="metric-value text-indigo" id="metric-concurrent-time">0.000 s</h4>
+            <span class="metric-sub">Total Wall-Clock Time (Parallel)</span>
+          </div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-icon"><i class="fa-solid fa-calculator text-muted"></i></div>
+          <div class="metric-data">
+            <span class="metric-label">Sequential Equivalent Time</span>
+            <h4 class="metric-value text-muted" id="metric-sequential-time">0.000 s</h4>
+            <span class="metric-sub">Sum of Individual Threads (T1 + T2 + T3)</span>
+          </div>
+        </div>
+
+        <div class="metric-box highlight-metric">
+          <div class="metric-icon"><i class="fa-solid fa-gauge-high text-emerald"></i></div>
+          <div class="metric-data">
+            <span class="metric-label">Multithreading Speedup</span>
+            <h4 class="metric-value text-emerald" id="metric-speedup">--</h4>
+            <span class="metric-sub" id="metric-speedup-sub">Run all 3 tasks to compute gain</span>
+          </div>
+        </div>
+
+        <div class="metric-box">
+          <div class="metric-icon"><i class="fa-solid fa-microchip text-cyan"></i></div>
+          <div class="metric-data">
+            <span class="metric-label">Concurrency Efficiency</span>
+            <h4 class="metric-value text-cyan" id="metric-efficiency">--</h4>
+            <span class="metric-sub">CPU Utilization vs Single Thread</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Terminal-Style Activity Log -->
+    <section class="terminal-card">
+      <div class="terminal-header">
+        <div class="terminal-buttons">
+          <span class="term-btn term-close"></span>
+          <span class="term-btn term-min"></span>
+          <span class="term-btn term-max"></span>
+        </div>
+        <div class="terminal-title">
+          <i class="fa-solid fa-terminal"></i> OS Thread Message Stream & Event Log
+        </div>
+        <button id="clear-log-btn" class="btn-term-clear" title="Clear Console Log">
+          <i class="fa-solid fa-trash-can"></i> Clear
+        </button>
+      </div>
+      <div class="terminal-body" id="terminal-log">
+        <div class="log-entry system-entry">
+          <span class="log-time">[SYSTEM]</span>
+          <span class="log-text">Multithreaded Task Manager initialized. Web Workers API verified and ready.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Operating System Concepts & Viva Defense Guide -->
+    <section class="explanation-section" id="viva-section">
+      <div class="section-title-wrap">
+        <h2><i class="fa-solid fa-book-open-reader"></i> Operating System Theory & Viva Defense Guide</h2>
+        <p>Essential definitions, architecture breakdown, and common academic viva examination questions.</p>
+      </div>
+
+      <!-- Theory Tabs -->
+      <div class="theory-tabs">
+        <button class="tab-btn active" data-tab="tab-concepts">
+          <i class="fa-solid fa-diagram-project"></i> Core OS Concepts
+        </button>
+        <button class="tab-btn" data-tab="tab-comparison">
+          <i class="fa-solid fa-table-columns"></i> Process vs Thread
+        </button>
+        <button class="tab-btn" data-tab="tab-architecture">
+          <i class="fa-solid fa-gears"></i> How This Project Works
+        </button>
+        <button class="tab-btn" data-tab="tab-viva-qa">
+          <i class="fa-solid fa-circle-question"></i> Viva Exam Q&amp;A
+        </button>
+      </div>
+
+      <!-- Tab Content 1: Core Concepts -->
+      <div class="tab-pane active" id="tab-concepts">
+        <div class="concept-cards-grid">
+          <div class="concept-card">
+            <div class="concept-icon"><i class="fa-solid fa-bezier-curve"></i></div>
+            <h4>What is a Thread?</h4>
+            <p>
+              A <strong>thread</strong> is the smallest sequence of programmed instructions that can be managed independently by an Operating System scheduler. It is often referred to as a <strong>Lightweight Process (LWP)</strong>.
+            </p>
+          </div>
+
+          <div class="concept-card">
+            <div class="concept-icon"><i class="fa-solid fa-arrows-split-up-and-left"></i></div>
+            <h4>What is Multithreading?</h4>
+            <p>
+              <strong>Multithreading</strong> is the ability of an Operating System process to execute multiple threads concurrently. Threads share the process's code, data, and OS resources, but maintain their own independent Program Counter, registers, and stack.
+            </p>
+          </div>
+
+          <div class="concept-card">
+            <div class="concept-icon"><i class="fa-solid fa-bolt-lightning"></i></div>
+            <h4>Concurrency vs Parallelism</h4>
+            <p>
+              <strong>Concurrency</strong> is dealing with lots of things at once (interleaving execution on 1 or more cores). <strong>Parallelism</strong> is doing lots of things at once (physically executing simultaneously on multiple physical CPU cores).
+            </p>
+          </div>
+
+          <div class="concept-card">
+            <div class="concept-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <h4>Non-Blocking UI</h4>
+            <p>
+              In interactive systems, if heavy computations execute on the main thread, the interface freezes (drops frames). By delegating computation to worker threads, the main thread remains free to handle user clicks and animations at 60 FPS.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content 2: Process vs Thread Comparison -->
+      <div class="tab-pane" id="tab-comparison">
+        <div class="table-responsive">
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th>Feature / Parameter</th>
+                <th>Process</th>
+                <th>Thread (Lightweight Process)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Definition</strong></td>
+                <td>An executing instance of a program in memory.</td>
+                <td>A segment or independent path of execution within a process.</td>
+              </tr>
+              <tr>
+                <td><strong>Memory Space</strong></td>
+                <td>Each process has its own isolated virtual address space.</td>
+                <td>Threads within the same process share code, data, and heap memory.</td>
+              </tr>
+              <tr>
+                <td><strong>Creation Overhead</strong></td>
+                <td>High overhead; requires OS to allocate address space, descriptors, and page tables.</td>
+                <td>Very low overhead; shares existing process resources.</td>
+              </tr>
+              <tr>
+                <td><strong>Context Switching</strong></td>
+                <td>Slower; requires invalidating TLB (Translation Lookaside Buffer) and changing memory maps.</td>
+                <td>Much faster; memory mapping remains unchanged between threads of the same process.</td>
+              </tr>
+              <tr>
+                <td><strong>Communication (IPC)</strong></td>
+                <td>Requires Inter-Process Communication (pipes, sockets, shared memory).</td>
+                <td>Fast communication through shared memory variables and message passing.</td>
+              </tr>
+              <tr>
+                <td><strong>Crash Impact</strong></td>
+                <td>If one process crashes, other processes remain unaffected.</td>
+                <td>In raw C/C++, a fatal thread crash (segfault) can crash the entire host process.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab Content 3: Architecture & Implementation -->
+      <div class="tab-pane" id="tab-architecture">
+        <div class="architecture-layout">
+          <div class="arch-box">
+            <h4><i class="fa-solid fa-desktop"></i> Main UI Thread (Event Loop)</h4>
+            <ul>
+              <li>Handles user interface rendering, DOM elements, and button clicks.</li>
+              <li>Runs the smooth 60 FPS animation spinner and responsiveness tester.</li>
+              <li>Spawns 3 dedicated Web Worker threads via <code>new Worker('worker.js')</code>.</li>
+              <li>Listens to asynchronous <code>onmessage</code> events for progress and timer updates.</li>
+            </ul>
+          </div>
+          <div class="arch-arrow">
+            <i class="fa-solid fa-arrows-left-right"></i>
+            <span>Asynchronous Message Passing (Zero Shared State)</span>
+          </div>
+          <div class="arch-box">
+            <h4><i class="fa-solid fa-network-wired"></i> Dedicated Background Web Workers</h4>
+            <ul>
+              <li><strong>Worker Thread 1:</strong> Trial-division Prime factorization engine.</li>
+              <li><strong>Worker Thread 2:</strong> In-place Iterative Quicksort with partition tracking.</li>
+              <li><strong>Worker Thread 3:</strong> Leibniz series numerical Pi approximation.</li>
+              <li>Run concurrently on separate OS CPU hardware cores via browser thread pool.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content 4: Viva Exam Questions & Answers -->
+      <div class="tab-pane" id="tab-viva-qa">
+        <div class="accordion-list">
+
+          <div class="accordion-item">
+            <button class="accordion-header">
+              <span><strong>Q1:</strong> What is the main benefit of multithreading in modern computing?</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="accordion-content">
+              <p>
+                <strong>Answer:</strong> Multithreading provides four major advantages:
+                <br>1. <strong>Responsiveness:</strong> Critical UI threads continue to interact with users even if background workers are executing long computations.
+                <br>2. <strong>Resource Sharing:</strong> Threads share memory and resources of their host process, minimizing allocation overhead.
+                <br>3. <strong>Economy:</strong> Creating and context-switching threads is significantly cheaper than full OS processes.
+                <br>4. <strong>Multiprocessor Utilization:</strong> Threads can run truly in parallel across modern multi-core CPU architectures.
+              </p>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-header">
+              <span><strong>Q2:</strong> How does JavaScript achieve multithreading if it is known as single-threaded?</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="accordion-content">
+              <p>
+                <strong>Answer:</strong> The main JavaScript execution environment in browsers runs on a single event loop thread. However, the HTML5 <strong>Web Workers API</strong> allows developers to spawn background threads that execute on separate OS-level threads managed by the browser engine. These workers do not share memory or access the DOM directly; they communicate via structured message passing (<code>postMessage</code> and <code>onmessage</code>).
+              </p>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-header">
+              <span><strong>Q3:</strong> What is the difference between Concurrency and Parallelism?</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="accordion-content">
+              <p>
+                <strong>Answer:</strong> 
+                <strong>Concurrency</strong> is the composition of independently executing processes/threads. It can occur even on a single-core CPU via rapid time-slicing (interleaving execution). 
+                <strong>Parallelism</strong> is the simultaneous execution of multiple computations at the exact same instant in physical time, requiring multi-core hardware.
+              </p>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-header">
+              <span><strong>Q4:</strong> Why does the Multithreaded Time equal approximately max(T1, T2, T3) instead of (T1 + T2 + T3)?</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="accordion-content">
+              <p>
+                <strong>Answer:</strong> Because the tasks execute in parallel on separate threads! The overall elapsed wall-clock time is governed by the single slowest task (the critical path), while in sequential execution each task must wait for the preceding one to finish ($T_{total} = T_1 + T_2 + T_3$). This yields a speedup factor close to 2.5x to 3x on multi-core hardware.
+              </p>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-header">
+              <span><strong>Q5:</strong> What is a Race Condition and how does message passing avoid it?</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="accordion-content">
+              <p>
+                <strong>Answer:</strong> A race condition occurs when two or more threads attempt to read and write shared memory simultaneously, leading to unpredictable results. Web Workers avoid race conditions by default because they follow a <strong>Share-Nothing / Message-Passing Architecture</strong>: data is serialized and copied (or ownership transferred) across threads, eliminating shared mutable state.
+              </p>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-header">
+              <span><strong>Q6:</strong> What happens when a thread is terminated?</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="accordion-content">
+              <p>
+                <strong>Answer:</strong> In an OS, terminating a thread releases its execution stack and registers back to the OS pool. In our application, invoking <code>worker.terminate()</code> immediately halts background computation on that worker thread, freeing CPU cycles without awaiting task completion.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="container footer-content">
+      <div class="footer-left">
+        <strong>Multithreaded Task Manager</strong> &bull; Operating System Engineering Project
+      </div>
+      <div class="footer-right">
+        <span>Zero External Dependencies &bull; 100% Client-Side Web Workers</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script src="main.js"></script>
+</body>
+</html>
